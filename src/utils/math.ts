@@ -71,10 +71,16 @@ function splitMathSegments(input: string): Segment[] {
 
 export function renderMathToHtml(input: string): string {
   const segments = splitMathSegments(input);
-  return segments
+  let boldOpen = false;
+  const html = segments
     .map((seg) => {
       if (seg.kind === 'text') {
-        return escapeHtml(seg.content).replace(/\n/g, '<br />');
+        return escapeHtml(seg.content)
+          .replace(/\*\*/g, () => {
+            boldOpen = !boldOpen;
+            return boldOpen ? '<strong>' : '</strong>';
+          })
+          .replace(/\n/g, '<br />');
       }
       try {
         return katex.renderToString(seg.content, {
@@ -88,4 +94,5 @@ export function renderMathToHtml(input: string): string {
       }
     })
     .join('');
+  return boldOpen ? `${html}</strong>` : html;
 }

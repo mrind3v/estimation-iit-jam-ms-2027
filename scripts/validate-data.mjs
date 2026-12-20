@@ -72,11 +72,30 @@ check(Array.isArray(data.problems) && data.problems.length === 118, `Expected 11
 check(Array.isArray(data.patterns) && data.patterns.length === 22, `Expected 22 patterns, got ${data.patterns?.length}`);
 
 const patIds = new Set(data.patterns.map((p) => p.id));
+function validateStringArray(arr, label, checkProhibited = false) {
+  check(Array.isArray(arr) && arr.length > 0, `${label} must be a non-empty array`);
+  if (!Array.isArray(arr)) return;
+  arr.forEach((item, idx) => {
+    check(typeof item === 'string' && item.trim().length > 0, `${label}[${idx}] must be a non-empty string`);
+    validateMath(item, `${label}[${idx}]`);
+    if (checkProhibited) {
+      check(!prohibited.test(item), `${label}[${idx}] contains prohibited out-of-syllabus term`);
+    }
+  });
+}
+
 for (const pat of data.patterns) {
   validateMath(pat.title, `${pat.id}.title`);
   validateMath(pat.theorem, `${pat.id}.theorem`);
   validateMath(pat.spotItFast, `${pat.id}.spotItFast`);
   validateMath(pat.traps, `${pat.id}.traps`);
+  check(typeof pat.archetypeOverview === 'string' && pat.archetypeOverview.trim().length > 0, `${pat.id}.archetypeOverview missing`);
+  check(typeof pat.syllabusVsPyqNote === 'string' && pat.syllabusVsPyqNote.trim().length > 0, `${pat.id}.syllabusVsPyqNote missing`);
+  validateMath(pat.archetypeOverview, `${pat.id}.archetypeOverview`);
+  validateMath(pat.syllabusVsPyqNote, `${pat.id}.syllabusVsPyqNote`);
+  validateStringArray(pat.theoremPoints, `${pat.id}.theoremPoints`);
+  validateStringArray(pat.spotItFastPoints, `${pat.id}.spotItFastPoints`);
+  validateStringArray(pat.trapPoints, `${pat.id}.trapPoints`);
 }
 
 for (const p of data.problems) {
@@ -96,6 +115,15 @@ for (const p of data.problems) {
   validateMath(p.stem, `${p.id}.stem`);
   validateMath(p.solution.explanation, `${p.id}.solution.explanation`);
   validateMath(p.solution.commonMistake, `${p.id}.solution.commonMistake`);
+  check(typeof p.solution.shortcut === 'string' && p.solution.shortcut.trim().length > 0, `${p.id}.solution.shortcut missing`);
+  validateMath(p.solution.shortcut, `${p.id}.solution.shortcut`);
+  check(!prohibited.test(p.solution.shortcut), `${p.id}.solution.shortcut contains prohibited out-of-syllabus term`);
+  validateStringArray(p.solution.fastSteps, `${p.id}.solution.fastSteps`, true);
+  validateStringArray(p.solution.standardSteps, `${p.id}.solution.standardSteps`, true);
+  validateStringArray(p.solution.otherApproaches, `${p.id}.solution.otherApproaches`, true);
+  validateStringArray(p.solution.commonMistakes, `${p.id}.solution.commonMistakes`, true);
+  validateStringArray(p.solution.spotItFastPoints, `${p.id}.solution.spotItFastPoints`, false);
+  validateStringArray(p.solution.patternTrapPoints, `${p.id}.solution.patternTrapPoints`, false);
   check(!prohibited.test(p.stem), `${p.id}.stem contains prohibited out-of-syllabus term`);
 }
 

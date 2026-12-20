@@ -501,7 +501,11 @@ export default function App() {
         )}
 
         {activeTab === 'audit' && (
-          <AuditView unit={unit} onPracticePattern={handlePracticePattern} />
+          <AuditView
+            unit={unit}
+            onPracticePattern={handlePracticePattern}
+            onJumpToProblem={handleJumpToProblem}
+          />
         )}
 
         {activeTab === 'analytics' && (

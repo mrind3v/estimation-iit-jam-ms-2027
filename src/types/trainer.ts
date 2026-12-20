@@ -19,10 +19,17 @@ export interface ProblemAnswer {
 
 export interface ProblemSolution {
   explanation: string;
+  shortcut?: string;
+  fastSteps?: string[];
+  standardSteps?: string[];
+  otherApproaches?: string[];
   commonMistake: string;
+  commonMistakes?: string[];
   spotItFast: string;
+  spotItFastPoints?: string[];
   notesRef: string;
   patternTrap: string;
+  patternTrapPoints?: string[];
 }
 
 export interface Problem {
@@ -52,9 +59,14 @@ export interface PatternMeta {
   pyqCount: number;
   pyqRefs: string[];
   notesRef: string;
+  archetypeOverview?: string;
+  syllabusVsPyqNote?: string;
   theorem: string;
+  theoremPoints?: string[];
   spotItFast: string;
+  spotItFastPoints?: string[];
   traps: string;
+  trapPoints?: string[];
 }
 
 export interface ModuleMeta {

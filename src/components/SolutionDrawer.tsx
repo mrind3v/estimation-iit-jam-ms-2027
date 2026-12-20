@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
+  BookOpenCheck,
   CheckCircle2,
+  GitBranch,
   Lightbulb,
   X,
   Zap,
@@ -110,31 +112,114 @@ export function SolutionDrawer({
 
           <section className="drawer-card">
             <h3 className="drawer-section-title">
-              <Zap size={16} aria-hidden="true" /> Fast Exam-Hall Micro-Solution
+              <Zap size={16} aria-hidden="true" /> Fast Exam-Hall Solution
             </h3>
-            <p className="drawer-text">
-              <MathText text={problem.solution.explanation} />
-            </p>
+            {problem.solution.shortcut && (
+              <p className="shortcut-callout">
+                <strong>Key Shortcut:</strong> <MathText text={problem.solution.shortcut} />
+              </p>
+            )}
+            {problem.solution.fastSteps && problem.solution.fastSteps.length > 0 ? (
+              <ol className="step-list">
+                {problem.solution.fastSteps.map((step, i) => (
+                  <li key={i}>
+                    <MathText text={step} />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="drawer-text">
+                <MathText text={problem.solution.explanation} />
+              </p>
+            )}
           </section>
+
+          {problem.solution.standardSteps && problem.solution.standardSteps.length > 0 && (
+            <section className="drawer-card drawer-fallback">
+              <details className="fallback-details">
+                <summary className="fallback-summary">
+                  <BookOpenCheck size={16} aria-hidden="true" /> Standard Solution (First-Principles Fallback)
+                </summary>
+                <ol className="step-list fallback-list">
+                  {problem.solution.standardSteps.map((step, i) => (
+                    <li key={i}>
+                      <MathText text={step} />
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </section>
+          )}
+
+          {problem.solution.otherApproaches && problem.solution.otherApproaches.length > 0 && (
+            <section className="drawer-card">
+              <h3 className="drawer-section-title">
+                <GitBranch size={16} aria-hidden="true" /> Alternative Approaches
+              </h3>
+              <ul className="bullet-list">
+                {problem.solution.otherApproaches.map((item, i) => (
+                  <li key={i}>
+                    <MathText text={item} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="drawer-card drawer-mistake">
             <h3 className="drawer-section-title">
-              <AlertTriangle size={16} aria-hidden="true" /> Common Mistake to Avoid
+              <AlertTriangle size={16} aria-hidden="true" /> Common Mistakes &amp; Pattern Traps
             </h3>
-            <p className="drawer-text">
-              <MathText text={problem.solution.commonMistake} />
-            </p>
+            {problem.solution.commonMistakes && problem.solution.commonMistakes.length > 0 ? (
+              <ul className="bullet-list">
+                {problem.solution.commonMistakes.map((item, i) => (
+                  <li key={i}>
+                    <MathText text={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="drawer-text">
+                <MathText text={problem.solution.commonMistake} />
+              </p>
+            )}
+            <div className="trap-divider">
+              <p className="drawer-subhead">Pattern-Level Traps ({problem.patternId})</p>
+              {problem.solution.patternTrapPoints && problem.solution.patternTrapPoints.length > 0 ? (
+                <ul className="bullet-list bullet-muted">
+                  {problem.solution.patternTrapPoints.map((item, i) => (
+                    <li key={i}>
+                      <MathText text={item} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="drawer-text muted small">
+                  <MathText text={problem.solution.patternTrap} />
+                </p>
+              )}
+            </div>
           </section>
 
           <section className="drawer-card drawer-cue">
             <h3 className="drawer-section-title">
               <Lightbulb size={16} aria-hidden="true" /> Spot It Fast Cue ({problem.patternId})
             </h3>
-            <p className="drawer-text">
-              <MathText text={problem.solution.spotItFast} />
-            </p>
+            {problem.solution.spotItFastPoints && problem.solution.spotItFastPoints.length > 0 ? (
+              <ul className="bullet-list">
+                {problem.solution.spotItFastPoints.map((item, i) => (
+                  <li key={i}>
+                    <MathText text={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="drawer-text">
+                <MathText text={problem.solution.spotItFast} />
+              </p>
+            )}
             <p className="drawer-subtrap">
-              <strong>Pattern Traps:</strong> <MathText text={problem.solution.patternTrap} />
+              <strong>Notes Reference:</strong> {problem.solution.notesRef}
             </p>
           </section>
 

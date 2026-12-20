@@ -138,9 +138,20 @@ export function MistakeLogView({
                 </header>
 
                 {p && (
-                  <p className="mistake-trap">
-                    <strong>Key trap:</strong> <MathText text={p.solution.commonMistake} />
-                  </p>
+                  <div className="mistake-trap">
+                    <strong>Key traps:</strong>
+                    {p.solution.commonMistakes && p.solution.commonMistakes.length > 0 ? (
+                      <ul className="bullet-list bullet-compact">
+                        {p.solution.commonMistakes.map((item, i) => (
+                          <li key={i}>
+                            <MathText text={item} />
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span> <MathText text={p.solution.commonMistake} /></span>
+                    )}
+                  </div>
                 )}
 
                 <textarea
