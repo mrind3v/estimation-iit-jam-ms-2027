@@ -126,10 +126,12 @@ export function AuditView({ unit, onPracticePattern, onJumpToProblem }: AuditVie
                 <div className="audit-block">
                   <span className="audit-subhead">Core Theorems &amp; Shortcuts</span>
                   {p.theoremPoints && p.theoremPoints.length > 0 ? (
-                    <ul className="bullet-list">
+                    <ul className="readable-list">
                       {p.theoremPoints.map((item, i) => (
-                        <li key={i}>
-                          <MathText text={item} />
+                        <li key={i} className="readable-item">
+                          <div className="list-item-body">
+                            <MathText text={item} />
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -141,10 +143,12 @@ export function AuditView({ unit, onPracticePattern, onJumpToProblem }: AuditVie
                 <div className="audit-block pat-cue-block">
                   <span className="audit-subhead audit-subhead-cue">Spot It Fast Triggers</span>
                   {p.spotItFastPoints && p.spotItFastPoints.length > 0 ? (
-                    <ul className="bullet-list">
+                    <ul className="readable-list">
                       {p.spotItFastPoints.map((item, i) => (
-                        <li key={i}>
-                          <MathText text={item} />
+                        <li key={i} className="readable-item">
+                          <div className="list-item-body">
+                            <MathText text={item} />
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -156,10 +160,12 @@ export function AuditView({ unit, onPracticePattern, onJumpToProblem }: AuditVie
                 <div className="audit-block pat-trap-block">
                   <span className="audit-subhead audit-subhead-trap">Trap Breakdown</span>
                   {p.trapPoints && p.trapPoints.length > 0 ? (
-                    <ul className="bullet-list">
+                    <ul className="readable-list">
                       {p.trapPoints.map((item, i) => (
-                        <li key={i}>
-                          <MathText text={item} />
+                        <li key={i} className="readable-item">
+                          <div className="list-item-body">
+                            <MathText text={item} />
+                          </div>
                         </li>
                       ))}
                     </ul>

@@ -122,8 +122,11 @@ export function SolutionDrawer({
             {problem.solution.fastSteps && problem.solution.fastSteps.length > 0 ? (
               <ol className="step-list">
                 {problem.solution.fastSteps.map((step, i) => (
-                  <li key={i}>
-                    <MathText text={step} />
+                  <li key={i} className="step-item">
+                    <span className="step-num" aria-hidden="true">{i + 1}</span>
+                    <div className="step-body">
+                      <MathText text={step} breakLongEquations />
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -142,8 +145,11 @@ export function SolutionDrawer({
                 </summary>
                 <ol className="step-list fallback-list">
                   {problem.solution.standardSteps.map((step, i) => (
-                    <li key={i}>
-                      <MathText text={step} />
+                    <li key={i} className="step-item">
+                      <span className="step-num" aria-hidden="true">{i + 1}</span>
+                      <div className="step-body">
+                        <MathText text={step} breakLongEquations />
+                      </div>
                     </li>
                   ))}
                 </ol>
@@ -156,10 +162,12 @@ export function SolutionDrawer({
               <h3 className="drawer-section-title">
                 <GitBranch size={16} aria-hidden="true" /> Alternative Approaches
               </h3>
-              <ul className="bullet-list">
+              <ul className="readable-list">
                 {problem.solution.otherApproaches.map((item, i) => (
-                  <li key={i}>
-                    <MathText text={item} />
+                  <li key={i} className="readable-item">
+                    <div className="list-item-body">
+                      <MathText text={item} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -171,10 +179,12 @@ export function SolutionDrawer({
               <AlertTriangle size={16} aria-hidden="true" /> Common Mistakes &amp; Pattern Traps
             </h3>
             {problem.solution.commonMistakes && problem.solution.commonMistakes.length > 0 ? (
-              <ul className="bullet-list">
+              <ul className="readable-list">
                 {problem.solution.commonMistakes.map((item, i) => (
-                  <li key={i}>
-                    <MathText text={item} />
+                  <li key={i} className="readable-item">
+                    <div className="list-item-body">
+                      <MathText text={item} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -186,10 +196,12 @@ export function SolutionDrawer({
             <div className="trap-divider">
               <p className="drawer-subhead">Pattern-Level Traps ({problem.patternId})</p>
               {problem.solution.patternTrapPoints && problem.solution.patternTrapPoints.length > 0 ? (
-                <ul className="bullet-list bullet-muted">
+                <ul className="readable-list readable-muted">
                   {problem.solution.patternTrapPoints.map((item, i) => (
-                    <li key={i}>
-                      <MathText text={item} />
+                    <li key={i} className="readable-item">
+                      <div className="list-item-body">
+                        <MathText text={item} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -206,10 +218,12 @@ export function SolutionDrawer({
               <Lightbulb size={16} aria-hidden="true" /> Spot It Fast Cue ({problem.patternId})
             </h3>
             {problem.solution.spotItFastPoints && problem.solution.spotItFastPoints.length > 0 ? (
-              <ul className="bullet-list">
+              <ul className="readable-list">
                 {problem.solution.spotItFastPoints.map((item, i) => (
-                  <li key={i}>
-                    <MathText text={item} />
+                  <li key={i} className="readable-item">
+                    <div className="list-item-body">
+                      <MathText text={item} />
+                    </div>
                   </li>
                 ))}
               </ul>

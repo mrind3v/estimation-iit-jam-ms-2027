@@ -141,10 +141,12 @@ export function MistakeLogView({
                   <div className="mistake-trap">
                     <strong>Key traps:</strong>
                     {p.solution.commonMistakes && p.solution.commonMistakes.length > 0 ? (
-                      <ul className="bullet-list bullet-compact">
+                      <ul className="readable-list readable-compact">
                         {p.solution.commonMistakes.map((item, i) => (
-                          <li key={i}>
-                            <MathText text={item} />
+                          <li key={i} className="readable-item">
+                            <div className="list-item-body">
+                              <MathText text={item} />
+                            </div>
                           </li>
                         ))}
                       </ul>

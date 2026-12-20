@@ -924,17 +924,45 @@ input[type='radio'] {
 }
 
 .step-list {
+  list-style: none;
   margin: 0;
-  padding-left: 1.3rem;
+  padding: 0;
   display: grid;
-  gap: 0.45rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  gap: 0.55rem;
 }
 
-.step-list li {
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.step-num {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--accent-soft);
+  color: var(--primary);
+  margin-top: 0.12rem;
+}
+
+.step-body {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
-  padding-left: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .fallback-details {
@@ -962,28 +990,74 @@ input[type='radio'] {
   border-top: 1px dashed var(--border);
 }
 
-.bullet-list {
+.readable-list {
+  list-style: none;
   margin: 0;
-  padding-left: 1.25rem;
+  padding: 0;
   display: grid;
-  gap: 0.38rem;
+  gap: 0.45rem;
+}
+
+.readable-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.48rem 0.68rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.readable-item::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-top: 0.52rem;
+}
+
+.readable-muted .readable-item::before {
+  background: var(--muted);
+}
+
+.readable-muted .list-item-body {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.readable-compact {
+  margin-top: 0.35rem;
+  gap: 0.32rem;
+}
+
+.readable-compact .readable-item {
+  padding: 0.38rem 0.58rem;
+}
+
+.list-item-body {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
   font-size: 0.88rem;
   line-height: 1.55;
 }
 
-.bullet-list li {
+.math-block-line {
+  display: block;
+  margin: 0.4rem 0;
+  padding: 0.42rem 0.65rem;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
   overflow-x: auto;
+  max-width: 100%;
+  line-height: 1.5;
 }
 
-.bullet-muted {
-  color: var(--muted);
-  font-size: 0.83rem;
-}
-
-.bullet-compact {
-  margin-top: 0.25rem;
-  font-size: 0.84rem;
-  gap: 0.25rem;
+.math-block-punct {
+  margin-left: 0.12em;
 }
 
 .trap-divider {

@@ -69,30 +69,72 @@ function splitMathSegments(input: string): Segment[] {
   return segments;
 }
 
-export function renderMathToHtml(input: string): string {
+export interface RenderMathOptions {
+  breakLongEquations?: boolean;
+}
+
+const LONG_EQ_RELATION_RE =
+  /(=|\\implies\b|\\Rightarrow\b|\\iff\b|\\le\b|\\leq\b|\\ge\b|\\geq\b|\\neq\b|\\ne\b|\\to\b|\\xrightarrow\b)/;
+
+function shouldPromoteEquation(tex: string): boolean {
+  return tex.includes('\\begin{') || (tex.length >= 34 && LONG_EQ_RELATION_RE.test(tex));
+}
+
+export function renderMathToHtml(input: string, options?: RenderMathOptions): string {
   const segments = splitMathSegments(input);
+  const breakLong = Boolean(options?.breakLongEquations);
   let boldOpen = false;
-  const html = segments
-    .map((seg) => {
-      if (seg.kind === 'text') {
-        return escapeHtml(seg.content)
+  const parts: string[] = [];
+
+  for (let idx = 0; idx < segments.length; idx += 1) {
+    const seg = segments[idx];
+    if (seg.kind === 'text') {
+      parts.push(
+        escapeHtml(seg.content)
           .replace(/\*\*/g, () => {
             boldOpen = !boldOpen;
             return boldOpen ? '<strong>' : '</strong>';
           })
-          .replace(/\n/g, '<br />');
+          .replace(/\n/g, '<br />'),
+      );
+      continue;
+    }
+
+    const promote =
+      breakLong && (seg.kind === 'display' || shouldPromoteEquation(seg.content));
+    let punct = '';
+    if (promote && idx + 1 < segments.length && segments[idx + 1].kind === 'text') {
+      const next = segments[idx + 1];
+      const match = next.content.match(/^([.,:;]+)([\t ]*)/);
+      if (match) {
+        punct = match[1];
+        next.content = next.content.slice(match[0].length);
       }
-      try {
-        return katex.renderToString(seg.content, {
-          displayMode: seg.kind === 'display',
-          throwOnError: false,
-          strict: false,
-          trust: false,
-        });
-      } catch {
-        return `<span class="katex-fallback">${escapeHtml(seg.content)}</span>`;
-      }
-    })
-    .join('');
+    }
+
+    let katexHtml: string;
+    try {
+      katexHtml = katex.renderToString(seg.content, {
+        displayMode: seg.kind === 'display',
+        throwOnError: false,
+        strict: false,
+        trust: false,
+      });
+    } catch {
+      katexHtml = `<span class="katex-fallback">${escapeHtml(seg.content)}</span>`;
+    }
+
+    if (promote) {
+      parts.push(
+        `<span class="math-block-line">${katexHtml}${
+          punct ? `<span class="math-block-punct">${escapeHtml(punct)}</span>` : ''
+        }</span>`,
+      );
+    } else {
+      parts.push(katexHtml);
+    }
+  }
+
+  const html = parts.join('');
   return boldOpen ? `${html}</strong>` : html;
 }
