@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem('jam-ms-2027-color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>Estimation Trainer — IIT JAM MS 2027</title>
+    <meta
+      name="description"
+      content="Interactive IIT JAM Mathematical Statistics (MS) 2027 Estimation practice trainer with 118 verified MCQ/MSQ/NAT problems, KaTeX math rendering, JAM negative-marking grading, timed CBT mocks, pattern analytics, and persistent mistake log."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
