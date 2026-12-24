@@ -24,14 +24,28 @@ import {
   gradeProblem,
   hasAnswer,
 } from '../utils/grading';
+import { hasModifierKey, isEditableTarget } from '../utils/keyboard';
 import { QuestionCard } from './QuestionCard';
 
 interface MockPreset {
   id: string;
   label: string;
-  description: string;
-  durationMinutes: number;
+  description: string | ((unit: UnitData) => string);
+  durationMinutes: number | ((unit: UnitData) => number);
+  highlight?: boolean;
   select: (problems: Problem[]) => Problem[];
+}
+
+function resolveDuration(preset: MockPreset, unit: UnitData): number {
+  return typeof preset.durationMinutes === 'function'
+    ? preset.durationMinutes(unit)
+    : preset.durationMinutes;
+}
+
+function resolveDescription(preset: MockPreset, unit: UnitData): string {
+  return typeof preset.description === 'function'
+    ? preset.description(unit)
+    : preset.description;
 }
 
 function deterministicPick(problems: Problem[], count: number): Problem[] {
@@ -45,6 +59,16 @@ function deterministicPick(problems: Problem[], count: number): Problem[] {
 
 const PRESETS: MockPreset[] = [
   {
+    id: 'full-set',
+    label: 'Full-Length Test (All Questions)',
+    description: (u) =>
+      `Complete ${u.title} problem set: all ${u.totalProblems} questions across all ${u.totalPatterns} patterns in one timed sitting.`,
+    durationMinutes: (u) =>
+      u.totalTargetMinutes || u.problems.reduce((sum, p) => sum + p.targetMinutes, 0),
+    highlight: true,
+    select: (ps) => [...ps],
+  },
+  {
     id: 'sprint-15',
     label: '15-Q CBT Sprint',
     description: 'Balanced cross-module drill mirroring MCQ/MSQ/NAT mix.',
@@ -53,8 +77,8 @@ const PRESETS: MockPreset[] = [
   },
   {
     id: 'full-30',
-    label: '30-Q Full CBT Mock',
-    description: 'Full exam-length Estimation mock spanning all 22 patterns.',
+    label: '30-Q Balanced CBT Mock',
+    description: 'Balanced Estimation mock spanning all 22 patterns.',
     durationMinutes: 60,
     select: (ps) => deterministicPick(ps, Math.min(30, ps.length)),
   },
@@ -214,9 +238,42 @@ export function MockView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, secondsLeft]);
 
+  useEffect(() => {
+    if (!isRunning || confirmSubmit) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (hasModifierKey(e) || isEditableTarget(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (e.key === 'ArrowRight' || key === 'n') {
+        if (currentIdx < sessionProblems.length - 1) {
+          e.preventDefault();
+          setCurrentIdx((i) => Math.min(sessionProblems.length - 1, i + 1));
+        }
+      } else if (e.key === 'ArrowLeft' || key === 'p') {
+        if (currentIdx > 0) {
+          e.preventDefault();
+          setCurrentIdx((i) => Math.max(0, i - 1));
+        }
+      } else if (key === 'f') {
+        e.preventDefault();
+        onToggleFlag(sessionProblems[currentIdx]);
+      } else if (key === 'r') {
+        e.preventDefault();
+        const pid = sessionProblems[currentIdx].id;
+        setMarkedReview((prev) => {
+          const next = new Set(prev);
+          if (next.has(pid)) next.delete(pid);
+          else next.add(pid);
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isRunning, confirmSubmit, currentIdx, sessionProblems, onToggleFlag]);
+
   const startPreset = (preset: MockPreset) => {
     const selected = preset.select(unit.problems);
-    const totalSec = preset.durationMinutes * 60;
+    const totalSec = resolveDuration(preset, unit) * 60;
     setActivePreset(preset);
     setSessionProblems(selected);
     setCurrentIdx(0);
@@ -263,6 +320,7 @@ export function MockView({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              title="Toggle Mark for Review (R)"
               onClick={() => {
                 setMarkedReview((prev) => {
                   const next = new Set(prev);
@@ -274,6 +332,7 @@ export function MockView({
             >
               <Flag size={14} aria-hidden="true" />
               {isMarked ? 'Unmark Review' : 'Mark for Review'}
+              <kbd className="kbd">R</kbd>
             </button>
             <button
               type="button"
@@ -349,22 +408,30 @@ export function MockView({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={currentIdx <= 0}
+                  title="Previous question (← or P)"
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                 >
-                  <ChevronLeft size={15} aria-hidden="true" /> Prev
+                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">←</kbd>
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={currentIdx >= sessionProblems.length - 1}
+                  title="Next question (→ or N)"
                   onClick={() =>
                     setCurrentIdx((i) => Math.min(sessionProblems.length - 1, i + 1))
                   }
                 >
-                  Next <ChevronRight size={15} aria-hidden="true" />
+                  Next <kbd className="kbd">→</kbd> <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
+            <p className="shortcut-hint" aria-label="Keyboard shortcuts">
+              Shortcuts: <kbd className="kbd">←</kbd>/<kbd className="kbd">P</kbd> Prev ·{' '}
+              <kbd className="kbd">→</kbd>/<kbd className="kbd">N</kbd> Next ·{' '}
+              <kbd className="kbd">F</kbd> Flag ·{' '}
+              <kbd className="kbd">R</kbd> Review
+            </p>
 
             <QuestionCard
               problem={current}
@@ -481,15 +548,23 @@ export function MockView({
         <div className="preset-grid">
           {PRESETS.map((preset) => {
             const count = preset.select(unit.problems).length;
+            const mins = resolveDuration(preset, unit);
+            const desc = resolveDescription(preset, unit);
             return (
-              <div key={preset.id} className="preset-card">
+              <div
+                key={preset.id}
+                className={`preset-card ${preset.highlight ? 'preset-card-featured' : ''}`}
+              >
                 <div>
-                  <h3>{preset.label}</h3>
-                  <p>{preset.description}</p>
+                  <div className="badge-row">
+                    <h3>{preset.label}</h3>
+                    {preset.highlight && <span className="badge badge-pat">All Qs</span>}
+                  </div>
+                  <p>{desc}</p>
                 </div>
                 <div className="preset-foot">
                   <span className="muted">
-                    {count} Qs · {preset.durationMinutes} min
+                    {count} Qs · {mins} min
                   </span>
                   <button
                     type="button"

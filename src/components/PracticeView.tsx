@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Filter, RotateCcw, Search } from 'lucide-react';
 import type {
   FilterState,
@@ -8,6 +9,7 @@ import type {
   UserAttempt,
 } from '../types/trainer';
 import { attemptKey } from '../utils/grading';
+import { hasModifierKey, isEditableTarget } from '../utils/keyboard';
 import { QuestionCard } from './QuestionCard';
 
 interface PracticeViewProps {
@@ -26,6 +28,7 @@ interface PracticeViewProps {
   onCheck: (problem: Problem) => void;
   onClear: (problemId: string) => void;
   onOpenDrawer: (problem: Problem) => void;
+  onToggleDrawer: (problem: Problem) => void;
   onToggleFlag: (problem: Problem) => void;
 }
 
@@ -55,6 +58,7 @@ export function PracticeView({
   onCheck,
   onClear,
   onOpenDrawer,
+  onToggleDrawer,
   onToggleFlag,
 }: PracticeViewProps) {
   const activeIdx = Math.max(
@@ -62,6 +66,33 @@ export function PracticeView({
     filteredProblems.findIndex((p) => p.id === activeProblemId),
   );
   const activeProblem = filteredProblems[activeIdx] ?? null;
+
+  useEffect(() => {
+    if (!activeProblem) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (hasModifierKey(e) || isEditableTarget(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (e.key === 'ArrowRight' || key === 'n') {
+        if (activeIdx < filteredProblems.length - 1) {
+          e.preventDefault();
+          onSelectProblem(filteredProblems[activeIdx + 1].id);
+        }
+      } else if (e.key === 'ArrowLeft' || key === 'p') {
+        if (activeIdx > 0) {
+          e.preventDefault();
+          onSelectProblem(filteredProblems[activeIdx - 1].id);
+        }
+      } else if (key === 's') {
+        e.preventDefault();
+        onToggleDrawer(activeProblem);
+      } else if (key === 'f') {
+        e.preventDefault();
+        onToggleFlag(activeProblem);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeProblem, activeIdx, filteredProblems, onSelectProblem, onToggleDrawer, onToggleFlag]);
 
   const set = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
     onChangeFilters({ ...filters, [key]: value });
@@ -239,20 +270,28 @@ export function PracticeView({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={activeIdx <= 0}
+                  title="Previous question (← or P)"
                   onClick={() => onSelectProblem(filteredProblems[activeIdx - 1].id)}
                 >
-                  <ChevronLeft size={15} aria-hidden="true" /> Prev
+                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">←</kbd>
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={activeIdx >= filteredProblems.length - 1}
+                  title="Next question (→ or N)"
                   onClick={() => onSelectProblem(filteredProblems[activeIdx + 1].id)}
                 >
-                  Next <ChevronRight size={15} aria-hidden="true" />
+                  Next <kbd className="kbd">→</kbd> <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
+            <p className="shortcut-hint" aria-label="Keyboard shortcuts">
+              Shortcuts: <kbd className="kbd">←</kbd>/<kbd className="kbd">P</kbd> Prev ·{' '}
+              <kbd className="kbd">→</kbd>/<kbd className="kbd">N</kbd> Next ·{' '}
+              <kbd className="kbd">S</kbd> Solution ·{' '}
+              <kbd className="kbd">F</kbd> Flag
+            </p>
 
             <QuestionCard
               problem={activeProblem}

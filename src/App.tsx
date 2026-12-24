@@ -318,6 +318,17 @@ export default function App() {
     setActiveTab('practice');
   };
 
+  const handleSelectProblem = (problemId: string) => {
+    setActiveProblemId(problemId);
+    setDrawerProblem((prev) =>
+      prev ? (unit.problems.find((p) => p.id === problemId) ?? prev) : null,
+    );
+  };
+
+  const handleToggleDrawer = (problem: Problem) => {
+    setDrawerProblem((prev) => (prev !== null ? null : problem));
+  };
+
   const handleResetUnitProgress = () => {
     setAttempts((prev) => {
       const next = { ...prev };
@@ -473,7 +484,7 @@ export default function App() {
             weakPatternIds={weakPatternIds}
             negativeMarking={settings.negativeMarking}
             onChangeFilters={setFilters}
-            onSelectProblem={setActiveProblemId}
+            onSelectProblem={handleSelectProblem}
             onChangeDraft={(pid, val) => setDrafts((prev) => ({ ...prev, [pid]: val }))}
             onCheck={handleCheck}
             onClear={(pid) => {
@@ -484,6 +495,7 @@ export default function App() {
               });
             }}
             onOpenDrawer={(p) => setDrawerProblem(p)}
+            onToggleDrawer={handleToggleDrawer}
             onToggleFlag={handleToggleFlag}
           />
         )}

@@ -1648,6 +1648,44 @@ input[type='radio'] {
   font-family: ui-monospace, monospace;
 }
 
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  padding: 0.06rem 0.3rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.btn-primary .kbd,
+.btn-ghost .kbd {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.78;
+}
+
+.shortcut-hint {
+  margin: -0.25rem 0 0.65rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.preset-card-featured {
+  border-left: 4px solid var(--primary);
+}
+
 /* Responsive (Tablet & Mobile) */
 @media (max-width: 960px) {
   .practice-layout,
@@ -1671,7 +1709,9 @@ input[type='radio'] {
     padding: 1rem;
   }
 
-  .theme-text {
+  .theme-text,
+  .kbd,
+  .shortcut-hint {
     display: none;
   }
 }

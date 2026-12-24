@@ -234,19 +234,23 @@ export function QuestionCard({
           <button
             type="button"
             className={`btn btn-secondary ${mistake && !mistake.resolved ? 'btn-flagged' : ''}`}
+            title="Toggle Flag Mistake (F)"
             onClick={onToggleFlag}
           >
             <Bookmark size={15} aria-hidden="true" />
             {mistake && !mistake.resolved ? 'In Mistake Log' : 'Flag Mistake'}
+            <kbd className="kbd">F</kbd>
           </button>
         </div>
         {!hideCheck && (
           <button
             type="button"
             className="btn btn-ghost"
+            title="Toggle Solution & Trap Drawer (S)"
             onClick={onOpenDrawer}
           >
             <Eye size={15} aria-hidden="true" /> Solution &amp; Trap Drawer
+            <kbd className="kbd">S</kbd>
           </button>
         )}
       </footer>
