@@ -496,6 +496,7 @@ export default function App() {
             }}
             onOpenDrawer={(p) => setDrawerProblem(p)}
             onToggleDrawer={handleToggleDrawer}
+            drawerOpen={drawerProblem !== null}
             onToggleFlag={handleToggleFlag}
           />
         )}

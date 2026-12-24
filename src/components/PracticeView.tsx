@@ -8,7 +8,7 @@ import type {
   UnitData,
   UserAttempt,
 } from '../types/trainer';
-import { attemptKey } from '../utils/grading';
+import { attemptKey, hasAnswer } from '../utils/grading';
 import { hasModifierKey, isEditableTarget } from '../utils/keyboard';
 import { QuestionCard } from './QuestionCard';
 
@@ -29,6 +29,7 @@ interface PracticeViewProps {
   onClear: (problemId: string) => void;
   onOpenDrawer: (problem: Problem) => void;
   onToggleDrawer: (problem: Problem) => void;
+  drawerOpen: boolean;
   onToggleFlag: (problem: Problem) => void;
 }
 
@@ -59,6 +60,7 @@ export function PracticeView({
   onClear,
   onOpenDrawer,
   onToggleDrawer,
+  drawerOpen,
   onToggleFlag,
 }: PracticeViewProps) {
   const activeIdx = Math.max(
@@ -72,12 +74,12 @@ export function PracticeView({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (hasModifierKey(e) || isEditableTarget(e.target)) return;
       const key = e.key.toLowerCase();
-      if (e.key === 'ArrowRight' || key === 'n') {
+      if (key === 'n') {
         if (activeIdx < filteredProblems.length - 1) {
           e.preventDefault();
           onSelectProblem(filteredProblems[activeIdx + 1].id);
         }
-      } else if (e.key === 'ArrowLeft' || key === 'p') {
+      } else if (key === 'p') {
         if (activeIdx > 0) {
           e.preventDefault();
           onSelectProblem(filteredProblems[activeIdx - 1].id);
@@ -88,11 +90,28 @@ export function PracticeView({
       } else if (key === 'f') {
         e.preventDefault();
         onToggleFlag(activeProblem);
+      } else if (e.key === 'Enter' && !e.shiftKey && !drawerOpen) {
+        const tag = e.target instanceof HTMLElement ? e.target.tagName : '';
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
+        if (hasAnswer(drafts[activeProblem.id])) {
+          e.preventDefault();
+          onCheck(activeProblem);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeProblem, activeIdx, filteredProblems, onSelectProblem, onToggleDrawer, onToggleFlag]);
+  }, [
+    activeProblem,
+    activeIdx,
+    filteredProblems,
+    drafts,
+    drawerOpen,
+    onCheck,
+    onSelectProblem,
+    onToggleDrawer,
+    onToggleFlag,
+  ]);
 
   const set = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
     onChangeFilters({ ...filters, [key]: value });
@@ -270,25 +289,26 @@ export function PracticeView({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={activeIdx <= 0}
-                  title="Previous question (← or P)"
+                  title="Previous question (P)"
                   onClick={() => onSelectProblem(filteredProblems[activeIdx - 1].id)}
                 >
-                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">←</kbd>
+                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">P</kbd>
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={activeIdx >= filteredProblems.length - 1}
-                  title="Next question (→ or N)"
+                  title="Next question (N)"
                   onClick={() => onSelectProblem(filteredProblems[activeIdx + 1].id)}
                 >
-                  Next <kbd className="kbd">→</kbd> <ChevronRight size={15} aria-hidden="true" />
+                  Next <kbd className="kbd">N</kbd> <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
             <p className="shortcut-hint" aria-label="Keyboard shortcuts">
-              Shortcuts: <kbd className="kbd">←</kbd>/<kbd className="kbd">P</kbd> Prev ·{' '}
-              <kbd className="kbd">→</kbd>/<kbd className="kbd">N</kbd> Next ·{' '}
+              Shortcuts: <kbd className="kbd">P</kbd> Prev ·{' '}
+              <kbd className="kbd">N</kbd> Next ·{' '}
+              <kbd className="kbd">Enter</kbd> Submit ·{' '}
               <kbd className="kbd">S</kbd> Solution ·{' '}
               <kbd className="kbd">F</kbd> Flag
             </p>

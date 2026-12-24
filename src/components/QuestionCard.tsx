@@ -175,6 +175,7 @@ export function QuestionCard({
               }
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !hideCheck && answered && !readOnly) {
+                  e.preventDefault();
                   onCheck();
                 }
               }}
@@ -218,9 +219,10 @@ export function QuestionCard({
               type="button"
               className="btn btn-primary"
               disabled={!answered}
+              title="Submit / Check Answer (Enter)"
               onClick={onCheck}
             >
-              Check Answer
+              Check Answer <kbd className="kbd">↵</kbd>
             </button>
           )}
           <button

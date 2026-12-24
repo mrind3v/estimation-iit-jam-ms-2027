@@ -239,16 +239,23 @@ export function MockView({
   }, [isRunning, secondsLeft]);
 
   useEffect(() => {
-    if (!isRunning || confirmSubmit) return;
+    if (!isRunning) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (confirmSubmit) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setConfirmSubmit(false);
+        }
+        return;
+      }
       if (hasModifierKey(e) || isEditableTarget(e.target)) return;
       const key = e.key.toLowerCase();
-      if (e.key === 'ArrowRight' || key === 'n') {
+      if (key === 'n') {
         if (currentIdx < sessionProblems.length - 1) {
           e.preventDefault();
           setCurrentIdx((i) => Math.min(sessionProblems.length - 1, i + 1));
         }
-      } else if (e.key === 'ArrowLeft' || key === 'p') {
+      } else if (key === 'p') {
         if (currentIdx > 0) {
           e.preventDefault();
           setCurrentIdx((i) => Math.max(0, i - 1));
@@ -265,6 +272,9 @@ export function MockView({
           else next.add(pid);
           return next;
         });
+      } else if (e.key === 'Enter' && e.shiftKey) {
+        e.preventDefault();
+        setConfirmSubmit(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -337,9 +347,10 @@ export function MockView({
             <button
               type="button"
               className="btn btn-danger btn-sm"
+              title="Submit Mock (Shift+Enter)"
               onClick={() => setConfirmSubmit(true)}
             >
-              Submit Mock
+              Submit Mock <kbd className="kbd">Shift+↵</kbd>
             </button>
           </div>
         </div>
@@ -408,29 +419,30 @@ export function MockView({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={currentIdx <= 0}
-                  title="Previous question (← or P)"
+                  title="Previous question (P)"
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                 >
-                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">←</kbd>
+                  <ChevronLeft size={15} aria-hidden="true" /> Prev <kbd className="kbd">P</kbd>
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={currentIdx >= sessionProblems.length - 1}
-                  title="Next question (→ or N)"
+                  title="Next question (N)"
                   onClick={() =>
                     setCurrentIdx((i) => Math.min(sessionProblems.length - 1, i + 1))
                   }
                 >
-                  Next <kbd className="kbd">→</kbd> <ChevronRight size={15} aria-hidden="true" />
+                  Next <kbd className="kbd">N</kbd> <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
             <p className="shortcut-hint" aria-label="Keyboard shortcuts">
-              Shortcuts: <kbd className="kbd">←</kbd>/<kbd className="kbd">P</kbd> Prev ·{' '}
-              <kbd className="kbd">→</kbd>/<kbd className="kbd">N</kbd> Next ·{' '}
+              Shortcuts: <kbd className="kbd">P</kbd> Prev ·{' '}
+              <kbd className="kbd">N</kbd> Next ·{' '}
               <kbd className="kbd">F</kbd> Flag ·{' '}
-              <kbd className="kbd">R</kbd> Review
+              <kbd className="kbd">R</kbd> Review ·{' '}
+              <kbd className="kbd">Shift+↵</kbd> Submit Mock
             </p>
 
             <QuestionCard
